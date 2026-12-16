@@ -1604,6 +1604,8 @@
   "TICKET_PRIORITY_NORMAL": "🟡 Normal",
   "TICKET_PRIORITY_SELECT": "Select ticket priority:",
   "TICKET_PRIORITY_URGENT": "🔴 Urgent",
+  "TICKET_PUSH_BODY": "You have a new reply from support.",
+  "TICKET_PUSH_TITLE": "KarVPN Support",
   "TICKET_REPLY_CANCELLED": "Reply cancelled.",
   "TICKET_REPLY_ERROR": "❌ An error occurred while sending the reply. Please try again later.",
   "TICKET_REPLY_INPUT": "Enter your reply:",

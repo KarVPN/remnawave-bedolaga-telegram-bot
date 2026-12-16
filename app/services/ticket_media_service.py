@@ -17,8 +17,10 @@ failed deletion can never leave a second copy where the moderators look.
 from __future__ import annotations
 
 import mimetypes
+from io import BytesIO
 
 import structlog
+from aiogram.exceptions import TelegramBadRequest
 from aiogram.types import BufferedInputFile
 
 
@@ -27,6 +29,7 @@ logger = structlog.get_logger(__name__)
 # The application log of a phone is small; 10 MiB is a generous ceiling that
 # still protects the bot from an accidental stream.
 MAX_TICKET_MEDIA_BYTES = 10 * 1024 * 1024
+MAX_TICKET_MEDIA_DOWNLOAD_BYTES = 20 * 1024 * 1024
 
 # Kinds Telegram can carry that we forward. Anything else is refused with 415
 # instead of being silently turned into an unknown document.
@@ -50,6 +53,12 @@ ALLOWED_DOCUMENT_CONTENT_TYPES = frozenset(
         'application/x-gzip',
         'application/x-tar',
         'application/x-7z-compressed',
+        'application/msword',
+        'application/vnd.ms-excel',
+        'application/vnd.ms-powerpoint',
+        'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+        'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+        'application/vnd.openxmlformats-officedocument.presentationml.presentation',
         # Unknown binary: the filename carries no usable type either, but a log
         # the app labelled octet-stream must still reach support.
         'application/octet-stream',
@@ -83,6 +92,45 @@ def media_kind(content_type: str | None, filename: str | None) -> str | None:
     if normalized in ALLOWED_DOCUMENT_CONTENT_TYPES:
         return 'document'
     return None
+
+
+class TicketMediaTooLargeError(Exception):
+    pass
+
+
+class TicketMediaNotFoundError(Exception):
+    pass
+
+
+class _BoundedMediaBuffer(BytesIO):
+    def write(self, data: bytes) -> int:
+        if self.tell() + len(data) > MAX_TICKET_MEDIA_DOWNLOAD_BYTES:
+            raise TicketMediaTooLargeError
+        return super().write(data)
+
+
+async def download_ticket_media(file_id: str) -> tuple[bytes, str]:
+    from app.bot_factory import create_bot
+
+    bot = create_bot()
+    try:
+        try:
+            file = await bot.get_file(file_id)
+        except TelegramBadRequest as error:
+            if 'file is too big' in error.message.lower():
+                raise TicketMediaTooLargeError from error
+            raise TicketMediaNotFoundError from error
+
+        if not file.file_path:
+            raise TicketMediaNotFoundError
+        if file.file_size is not None and file.file_size > MAX_TICKET_MEDIA_DOWNLOAD_BYTES:
+            raise TicketMediaTooLargeError
+
+        with _BoundedMediaBuffer() as buffer:
+            await bot.download_file(file.file_path, destination=buffer, seek=False)
+            return buffer.getvalue(), file.file_path.rsplit('/', 1)[-1]
+    finally:
+        await bot.session.close()
 
 
 async def upload_ticket_media(

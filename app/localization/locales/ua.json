@@ -1535,6 +1535,8 @@
   "TICKET_PRIORITY_NORMAL": "🟡 Звичайний",
   "TICKET_PRIORITY_SELECT": "Оберіть пріоритет тікета:",
   "TICKET_PRIORITY_URGENT": "🔴 Терміновий",
+  "TICKET_PUSH_BODY": "У вас нова відповідь від підтримки.",
+  "TICKET_PUSH_TITLE": "Підтримка KarVPN",
   "TICKET_REPLY_CANCELLED": "Відповідь скасовано.",
   "TICKET_REPLY_ERROR": "❌ Сталася помилка при надсиланні відповіді. Спробуйте пізніше.",
   "TICKET_REPLY_INPUT": "Введіть вашу відповідь:",

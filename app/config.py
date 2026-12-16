@@ -125,6 +125,7 @@ class Settings(BaseSettings):
     SUPPORT_EMAIL: str | None = None
     SERVICE_WEBSITE_URL: str | None = None
     SUPPORT_MENU_ENABLED: bool = True
+    KARVPN_SUPPORT_FCM_CREDENTIALS: str | None = None
     SUPPORT_SYSTEM_MODE: str = 'both'  # one of: tickets, contact, both
     # SLA for support tickets. Дефолты совпадают с .env.example: без него бот
     # поднимался с включённым SLA, порогом 5 минут и повтором раз в 15 — админам

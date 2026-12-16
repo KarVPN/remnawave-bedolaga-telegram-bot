@@ -1531,6 +1531,8 @@
   "TICKET_PRIORITY_NORMAL": "🟡普通",
   "TICKET_PRIORITY_SELECT": "请选择工单优先级：",
   "TICKET_PRIORITY_URGENT": "🔴紧急",
+  "TICKET_PUSH_BODY": "您收到了一条新的客服回复。",
+  "TICKET_PUSH_TITLE": "KarVPN 客服",
   "TICKET_REPLY_CANCELLED": "回复已取消。",
   "TICKET_REPLY_ERROR": "❌发送回复时出错。请稍后再试。",
   "TICKET_REPLY_INPUT": "请输入您的回复：",

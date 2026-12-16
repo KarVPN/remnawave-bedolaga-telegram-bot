@@ -1731,6 +1731,8 @@
   "TICKET_PRIORITY_NORMAL": "🟡 معمولی",
   "TICKET_PRIORITY_SELECT": "اولویت تیکت:",
   "TICKET_PRIORITY_URGENT": "🔴 فوری",
+  "TICKET_PUSH_BODY": "شما یک پاسخ جدید از پشتیبانی دارید.",
+  "TICKET_PUSH_TITLE": "پشتیبانی KarVPN",
   "TICKET_REPLY_CANCELLED": "❌ پاسخ لغو شد",
   "TICKET_REPLY_ERROR": "❌ خطا در ارسال پاسخ",
   "TICKET_REPLY_INPUT": "💬 پاسخ خود را بنویسید:",

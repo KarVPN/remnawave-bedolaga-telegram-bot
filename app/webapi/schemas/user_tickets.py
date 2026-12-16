@@ -11,8 +11,9 @@ stops using the cabinet: `title` 3..255, `message` up to 4000 characters (or a m
 from __future__ import annotations
 
 from datetime import datetime
+from typing import Annotated, Literal
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, Secret, StringConstraints
 
 from app.cabinet.schemas.tickets import TicketCreateRequest, TicketMessageCreateRequest, TicketMessageResponse
 
@@ -30,6 +31,7 @@ class UserTicketSummaryResponse(BaseModel):
     updated_at: datetime
     closed_at: datetime | None = None
     messages_count: int = 0
+    unread_count: int = 0
     last_message: UserTicketMessageResponse | None = None
 
 
@@ -64,3 +66,32 @@ class UserTicketMediaUploadResponse(BaseModel):
 
 class UserTicketMessageCreateRequest(TicketMessageCreateRequest):
     """Machine API uses the same validated contract as the v5 cabinet."""
+
+
+class UserTicketUnreadItem(BaseModel):
+    ticket_id: int
+    unread_count: int
+    last_message_id: int
+
+
+class UserTicketUnreadResponse(BaseModel):
+    unread_count: int
+    tickets: list[UserTicketUnreadItem]
+
+
+class UserTicketReadRequest(BaseModel):
+    message_id: int = Field(strict=True, gt=0, le=2_147_483_647)
+
+
+class UserTicketPushDeviceDeleteRequest(BaseModel):
+    device_id: str = Field(min_length=1, max_length=128, pattern=r'^[!-~]+$')
+
+
+class UserTicketPushDeviceRequest(UserTicketPushDeviceDeleteRequest):
+    token: Secret[Annotated[str, StringConstraints(min_length=1, max_length=2048, pattern=r'^[!-~]+$')]]
+    platform: Literal['android', 'ios']
+    locale: Literal['ru', 'en']
+
+
+class UserTicketOkResponse(BaseModel):
+    ok: Literal[True] = True

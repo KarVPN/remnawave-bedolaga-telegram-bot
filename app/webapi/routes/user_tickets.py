@@ -25,10 +25,17 @@ from typing import Any
 
 import structlog
 from fastapi import APIRouter, Depends, File, Form, HTTPException, Query, Security, UploadFile, status
+from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.config import settings
 from app.database.crud.ticket import TicketCRUD, TicketMessageCRUD
+from app.database.crud.ticket_app_notifications import (
+    mark_ticket_read,
+    register_push_device,
+    remove_push_device,
+    unread_tickets,
+)
 from app.database.crud.ticket_notification import TicketNotificationCRUD
 from app.database.crud.user import get_user_by_id, get_user_by_telegram_id
 from app.database.models import Ticket, TicketMessage, TicketStatus, User
@@ -38,6 +45,7 @@ from app.services.ticket_media_service import (
     upload_ticket_media,
     upload_ticket_media_to_admin_chat,
 )
+from app.webapi.routes.user_ticket_download import router as download_router
 
 from ..dependencies import get_db_session, require_api_token
 from ..schemas.user_tickets import (
@@ -47,7 +55,13 @@ from ..schemas.user_tickets import (
     UserTicketMediaUploadResponse,
     UserTicketMessageCreateRequest,
     UserTicketMessageResponse,
+    UserTicketOkResponse,
+    UserTicketPushDeviceDeleteRequest,
+    UserTicketPushDeviceRequest,
+    UserTicketReadRequest,
     UserTicketSummaryResponse,
+    UserTicketUnreadItem,
+    UserTicketUnreadResponse,
 )
 
 
@@ -63,7 +77,7 @@ def _serialize_message(message: TicketMessage) -> UserTicketMessageResponse:
 
 def _serialize_summary(ticket: Ticket) -> UserTicketSummaryResponse:
     messages = list(ticket.messages or [])
-    last_message = max(messages, key=lambda message: message.created_at) if messages else None
+    last_message = max(messages, key=lambda message: (message.created_at, message.id)) if messages else None
 
     return UserTicketSummaryResponse(
         id=ticket.id,
@@ -74,13 +88,16 @@ def _serialize_summary(ticket: Ticket) -> UserTicketSummaryResponse:
         updated_at=ticket.updated_at or ticket.created_at,
         closed_at=ticket.closed_at,
         messages_count=len(messages),
+        unread_count=sum(
+            message.is_from_admin and message.id > (ticket.last_read_message_id or 0) for message in messages
+        ),
         last_message=_serialize_message(last_message) if last_message else None,
     )
 
 
 def _serialize_detail(ticket: Ticket) -> UserTicketDetailResponse:
     summary = _serialize_summary(ticket)
-    messages = sorted(ticket.messages or [], key=lambda message: message.created_at)
+    messages = sorted(ticket.messages or [], key=lambda message: (message.created_at, message.id))
 
     return UserTicketDetailResponse(
         **summary.model_dump(),
@@ -300,6 +317,80 @@ async def create_person_ticket(
     return _serialize_detail(created or ticket)
 
 
+async def _unread_response(db: AsyncSession, user: User) -> UserTicketUnreadResponse:
+    tickets = [
+        UserTicketUnreadItem(ticket_id=ticket_id, unread_count=count, last_message_id=last_id)
+        for ticket_id, count, last_id in await unread_tickets(db, user.id)
+    ]
+    return UserTicketUnreadResponse(unread_count=sum(ticket.unread_count for ticket in tickets), tickets=tickets)
+
+
+async def _read_response(
+    db: AsyncSession, user: User, ticket_id: int, payload: UserTicketReadRequest
+) -> UserTicketOkResponse:
+    if not await mark_ticket_read(db, user.id, ticket_id, payload.message_id):
+        raise HTTPException(status.HTTP_404_NOT_FOUND, 'Ticket message not found')
+    return UserTicketOkResponse()
+
+
+async def _register_device_response(
+    db: AsyncSession, user: User, payload: UserTicketPushDeviceRequest
+) -> UserTicketOkResponse:
+    try:
+        await register_push_device(
+            db, user.id, payload.device_id, payload.token.get_secret_value(), payload.platform, payload.locale
+        )
+    except SQLAlchemyError as error:
+        logger.warning('Support push registration failed', error_type=type(error).__name__)
+        raise HTTPException(status.HTTP_503_SERVICE_UNAVAILABLE, 'Support push registration is unavailable') from None
+    return UserTicketOkResponse()
+
+
+@router.get('/by-telegram-id/{telegram_id}/unread', response_model=UserTicketUnreadResponse)
+async def get_person_ticket_unread(
+    telegram_id: int,
+    _: Any = Security(require_api_token),
+    db: AsyncSession = Depends(get_db_session),
+) -> UserTicketUnreadResponse:
+    user = await _require_person(db, telegram_id)
+    return await _unread_response(db, user)
+
+
+@router.post('/by-telegram-id/{telegram_id}/{ticket_id}/read', response_model=UserTicketOkResponse)
+async def mark_person_ticket_read(
+    telegram_id: int,
+    ticket_id: int,
+    payload: UserTicketReadRequest,
+    _: Any = Security(require_api_token),
+    db: AsyncSession = Depends(get_db_session),
+) -> UserTicketOkResponse:
+    user = await _require_person(db, telegram_id)
+    return await _read_response(db, user, ticket_id, payload)
+
+
+@router.put('/by-telegram-id/{telegram_id}/push-device', response_model=UserTicketOkResponse)
+async def register_person_push_device(
+    telegram_id: int,
+    payload: UserTicketPushDeviceRequest,
+    _: Any = Security(require_api_token),
+    db: AsyncSession = Depends(get_db_session),
+) -> UserTicketOkResponse:
+    user = await _require_person(db, telegram_id)
+    return await _register_device_response(db, user, payload)
+
+
+@router.delete('/by-telegram-id/{telegram_id}/push-device', response_model=UserTicketOkResponse)
+async def remove_person_push_device(
+    telegram_id: int,
+    payload: UserTicketPushDeviceDeleteRequest,
+    _: Any = Security(require_api_token),
+    db: AsyncSession = Depends(get_db_session),
+) -> UserTicketOkResponse:
+    user = await _require_person(db, telegram_id)
+    await remove_push_device(db, user.id, payload.device_id)
+    return UserTicketOkResponse()
+
+
 @router.get('/by-telegram-id/{telegram_id}/{ticket_id}', response_model=UserTicketDetailResponse)
 async def get_person_ticket(
     telegram_id: int,
@@ -495,6 +586,51 @@ async def create_account_ticket(
     return _serialize_detail(created or ticket)
 
 
+@router.get('/by-user-id/{user_id}/unread', response_model=UserTicketUnreadResponse)
+async def get_account_ticket_unread(
+    user_id: int,
+    _: Any = Security(require_api_token),
+    db: AsyncSession = Depends(get_db_session),
+) -> UserTicketUnreadResponse:
+    user = await _require_person_by_id(db, user_id)
+    return await _unread_response(db, user)
+
+
+@router.post('/by-user-id/{user_id}/{ticket_id}/read', response_model=UserTicketOkResponse)
+async def mark_account_ticket_read(
+    user_id: int,
+    ticket_id: int,
+    payload: UserTicketReadRequest,
+    _: Any = Security(require_api_token),
+    db: AsyncSession = Depends(get_db_session),
+) -> UserTicketOkResponse:
+    user = await _require_person_by_id(db, user_id)
+    return await _read_response(db, user, ticket_id, payload)
+
+
+@router.put('/by-user-id/{user_id}/push-device', response_model=UserTicketOkResponse)
+async def register_account_push_device(
+    user_id: int,
+    payload: UserTicketPushDeviceRequest,
+    _: Any = Security(require_api_token),
+    db: AsyncSession = Depends(get_db_session),
+) -> UserTicketOkResponse:
+    user = await _require_person_by_id(db, user_id)
+    return await _register_device_response(db, user, payload)
+
+
+@router.delete('/by-user-id/{user_id}/push-device', response_model=UserTicketOkResponse)
+async def remove_account_push_device(
+    user_id: int,
+    payload: UserTicketPushDeviceDeleteRequest,
+    _: Any = Security(require_api_token),
+    db: AsyncSession = Depends(get_db_session),
+) -> UserTicketOkResponse:
+    user = await _require_person_by_id(db, user_id)
+    await remove_push_device(db, user.id, payload.device_id)
+    return UserTicketOkResponse()
+
+
 @router.get('/by-user-id/{user_id}/{ticket_id}', response_model=UserTicketDetailResponse)
 async def get_account_ticket(
     user_id: int,
@@ -552,3 +688,6 @@ async def add_account_ticket_message(
         media_type=payload.media_type,
     )
     return _serialize_message(message)
+
+
+router.include_router(download_router)

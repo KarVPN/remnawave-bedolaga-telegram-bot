@@ -343,15 +343,6 @@ async def _call(app: FastAPI, method: str, path: str, *, body=None, key: str | N
         return await client.request(method, path, json=body, headers=request_headers)
 
 
-def _dependency_calls(dependant) -> set:
-    """Все зависимости роута, включая вложенные: так видно, чем проверяется ключ."""
-    calls = set()
-    for sub_dependant in dependant.dependencies:
-        calls.add(sub_dependant.call)
-        calls |= _dependency_calls(sub_dependant)
-    return calls
-
-
 def _person_with_tickets(store: _Store) -> User:
     user = store.add_user(TELEGRAM_ID, INTERNAL_USER_ID)
     store.add_ticket(user, ticket_id=7, title='Не работает VPN')
@@ -404,10 +395,10 @@ class TestAuthorisation:
 
         assert response.status_code == 401
 
-    def test_every_route_uses_the_shared_machine_key_dependency(self):
-        """Новая зависимость авторизации не заводится: у всех роутов та же проверка ключа."""
-        for route in user_tickets_route.router.routes:
-            assert require_api_token in _dependency_calls(route.dependant)
+    def test_every_route_uses_the_shared_machine_key_dependency(self, unauthorised_app):
+        for operations in unauthorised_app.openapi()['paths'].values():
+            for operation in operations.values():
+                assert {'APIKeyHeader': []} in operation['security']
 
 
 class TestListing:
@@ -811,31 +802,38 @@ class TestAccountIDRoutes:
 class TestContract:
     """Контракт для BFF и приложения: ровно эти пути и форма, как у кабинета."""
 
-    def test_router_exposes_only_person_scoped_routes(self):
-        routes = {route.path for route in user_tickets_route.router.routes}
+    def test_router_exposes_only_person_scoped_routes(self, unauthorised_app):
+        routes = unauthorised_app.openapi()['paths']
+        expected = {}
+        for prefix in ('/tickets/by-telegram-id/{telegram_id}', '/tickets/by-user-id/{user_id}'):
+            expected.update({
+                prefix: {'get', 'post'},
+                f'{prefix}/media': {'post'},
+                f'{prefix}/unread': {'get'},
+                f'{prefix}/push-device': {'put', 'delete'},
+                f'{prefix}/{{ticket_id}}': {'get'},
+                f'{prefix}/{{ticket_id}}/messages': {'post'},
+                f'{prefix}/{{ticket_id}}/read': {'post'},
+            })
+        expected['/tickets/by-telegram-id/{telegram_id}/{ticket_id}/messages/{message_id}/media/{index}'] = {'get'}
+        assert {path: set(operations) for path, operations in routes.items()} == expected
 
-        assert routes == {
-            '/by-telegram-id/{telegram_id}',
-            '/by-telegram-id/{telegram_id}/media',
-            '/by-telegram-id/{telegram_id}/{ticket_id}',
-            '/by-telegram-id/{telegram_id}/{ticket_id}/messages',
-            '/by-user-id/{user_id}',
-            '/by-user-id/{user_id}/media',
-            '/by-user-id/{user_id}/{ticket_id}',
-            '/by-user-id/{user_id}/{ticket_id}/messages',
-        }
+    def test_unread_is_registered_before_the_ticket_detail_route(self, unauthorised_app):
+        """Иначе ``/unread`` упрётся в ``{ticket_id}`` как в не-число и получит 422."""
+        paths = list(unauthorised_app.openapi()['paths'])
 
-    def test_router_has_no_admin_capabilities(self):
+        for prefix in ('/tickets/by-telegram-id/{telegram_id}', '/tickets/by-user-id/{user_id}'):
+            assert paths.index(f'{prefix}/unread') < paths.index(f'{prefix}/{{ticket_id}}')
+
+    def test_router_has_no_admin_capabilities(self, unauthorised_app):
         """Ответы, статусы, приоритеты и блокировки остаются у админского API."""
-        methods = {method for route in user_tickets_route.router.routes for method in getattr(route, 'methods', set())}
-        paths = ' '.join(route.path for route in user_tickets_route.router.routes)
+        paths = ' '.join(unauthorised_app.openapi()['paths'])
 
-        assert methods == {'GET', 'POST'}
         for admin_ability in ('reply', 'status', 'priority', 'reply-block'):
             assert admin_ability not in paths
 
     def test_response_shape_matches_the_cabinet_user_schemas(self):
-        assert set(UserTicketSummaryResponse.model_fields) == set(CabinetTicketResponse.model_fields)
+        assert set(UserTicketSummaryResponse.model_fields) == set(CabinetTicketResponse.model_fields) | {'unread_count'}
         assert set(UserTicketMessageResponse.model_fields) == set(CabinetTicketMessageResponse.model_fields)
         assert set(CabinetTicketDetailResponse.model_fields) <= set(UserTicketDetailResponse.model_fields)
 
