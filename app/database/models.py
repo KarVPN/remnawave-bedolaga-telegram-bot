@@ -4192,9 +4192,11 @@ class TicketStatus(Enum):
 
 class Ticket(Base):
     __tablename__ = 'tickets'
+    __table_args__ = (Index('ix_tickets_user_id', 'user_id'),)
 
     id = Column(Integer, primary_key=True, index=True)
     user_id = Column(Integer, ForeignKey('users.id', ondelete='CASCADE'), nullable=False)
+    last_read_message_id = Column(Integer, server_default='0', nullable=False)
 
     title = Column(String(255), nullable=False)
     status = Column(String(20), default=TicketStatus.OPEN.value, nullable=False)
@@ -4258,6 +4260,7 @@ class Ticket(Base):
 
 class TicketMessage(Base):
     __tablename__ = 'ticket_messages'
+    __table_args__ = (Index('ix_ticket_messages_ticket_admin_id', 'ticket_id', 'is_from_admin', 'id'),)
 
     id = Column(Integer, primary_key=True, index=True)
     ticket_id = Column(Integer, ForeignKey('tickets.id', ondelete='CASCADE'), nullable=False)
@@ -4290,6 +4293,18 @@ class TicketMessage(Base):
 
     def __repr__(self):
         return f"<TicketMessage(id={self.id}, ticket_id={self.ticket_id}, is_admin={self.is_from_admin}, text='{self.message_text[:30]}...')>"
+
+
+class TicketPushDevice(Base):
+    __tablename__ = 'ticket_push_devices'
+
+    device_id = Column(String(128), primary_key=True)
+    user_id = Column(Integer, ForeignKey('users.id', ondelete='CASCADE'), index=True, nullable=False)
+    token = Column(String(2048), unique=True, nullable=False)
+    platform = Column(String(7), nullable=False)
+    locale = Column(String(2), nullable=False)
+    registration_id = Column(String(32), nullable=False)
+    registered_at = Column(AwareDateTime(), nullable=False)
 
 
 class WebApiToken(Base):

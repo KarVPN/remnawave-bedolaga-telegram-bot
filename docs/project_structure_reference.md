@@ -651,8 +651,11 @@
   Классы: нет
   Функции: `run_alembic_upgrade` — Run ``alembic upgrade head``, handling fresh and legacy databases., `stamp_alembic_head` — Stamp the DB as being at head without running migrations (for existing DBs).
 - `app/database/models.py` — Python-модуль
-  Классы: `AwareDateTime` (2 методов), `UserStatus`, `SubscriptionStatus`, `TransactionType`, `PromoCodeType`, `PaymentMethod`, `MainMenuButtonActionType`, `MainMenuButtonVisibility`, `WheelPrizeType`, `WheelSpinPaymentType`, `YooKassaPayment` (6 методов), `SavedPaymentMethod` (1 методов), `CryptoBotPayment` (5 методов), `AppleTransaction` (2 методов), `AppleIAPAccount` (1 методов), `AppleNotification` (1 методов), `AppleIAPAbuseEvent` (1 методов), `HeleketPayment` (5 методов), `MulenPayPayment` (2 методов), `Pal24Payment` (3 методов), `WataPayment` (2 методов), `PlategaPayment` (2 методов), `PlategaSubscription` (1 методов), `LavaSubscription` (1 методов), `CasheraSubscription` (1 методов), `CloudPaymentsPayment` (5 методов), `FreekassaPayment` (5 методов), `KassaAiPayment` (5 методов), `RioPayPayment` (5 методов), `SeverPayPayment` (5 методов), `PayPearPayment` (5 методов), `RollyPayPayment` (5 методов), `OverpayPayment` (5 методов), `AuraPayPayment` (5 методов), `EtoplatezhiPayment` (5 методов), `AntilopayPayment` (5 методов), `JupiterPayment` (5 методов), `DonutPayment` (5 методов), `LavaPayment` (5 методов), `CisPayPayment` (5 методов), `CasheraPayment` (5 методов), `TabPayPayment` (5 методов), `ParityPayPayment` (5 методов), `PromoGroup` (3 методов), `UserPromoGroup` (1 методов), `Tariff` (21 методов), `PartnerStatus`, `User` (12 методов), `Subscription` (15 методов), `GraceAccessSessionModel`, `TrafficPurchase` (1 методов), `Transaction` (1 методов), `SubscriptionConversion` (2 методов), `PromoCode` (2 методов), `PromoCodeUse`, `CouponStatus`, `CouponBatch` (2 методов), `Coupon` (1 методов), `ReferralRewardType`, `ReferralRewardTrigger`, `ReferralRewardMode`, `ReferralRewardLevel` (1 методов), `ReferralEarning` (1 методов), `WithdrawalRequestStatus`, `WithdrawalRequest` (1 методов), `PartnerApplication`, `ReferralContest` (1 методов), `ReferralContestEvent` (1 методов), `ReferralContestVirtualParticipant` (1 методов), `ContestTemplate`, `ContestRound`, `ContestAttempt`, `Squad` (1 методов), `ServiceRule`, `PrivacyPolicy`, `PublicOffer`, `LegalConsent`, `RecurrentPayments`, `FaqSetting`, `FaqPage`, `SystemSetting`, `EmailTemplate`, `MonitoringLog`, `SentNotification`, `SubscriptionEvent`, `DiscountOffer`, `PromoOfferTemplate`, `SubscriptionTemporaryAccess`, `PromoOfferLog`, `BroadcastHistory`, `Poll`, `PollQuestion`, `PollOption`, `PollResponse`, `PollAnswer`, `ServerSquad` (3 методов), `SubscriptionServer`, `SupportAuditLog`, `UserMessage` (1 методов), `WelcomeText`, `PinnedMessage`, `AdvertisingCampaign` (4 методов), `AdvertisingCampaignRegistration` (1 методов), `TicketStatus`, `Ticket` (8 методов), `TicketMessage` (3 методов), `WebApiToken` (1 методов), `MainMenuButton` (3 методов), `MenuLayoutHistory` (1 методов), `ButtonClickLog` (1 методов), `Webhook` (1 методов), `WebhookDelivery` (1 методов), `CabinetRefreshToken` (4 методов), `WheelConfig` (1 методов), `WheelPrize` (1 методов), `WheelSpin` (3 методов), `TicketNotification` (1 методов), `PaymentMethodConfig` (1 методов), `RequiredChannel` (1 методов), `UserChannelSubscription` (1 методов), `AdminRole` (1 методов), `UserRole` (1 методов), `AccessPolicy` (1 методов), `AdminAuditLog` (1 методов), `LandingPage` (1 методов), `GuestPurchaseStatus`, `GuestPurchase` (1 методов), `NewsArticle` (1 методов), `NewsCategory` (1 методов), `NewsTag` (1 методов), `YandexClientIdMap`, `InfoPage`, `UserDeviceAlias`, `SystemErrorEvent`, `EmailQueueItem`, `ReachabilityBatch`, `ReachabilityJob`, `ReachabilityLeg`, `ReachabilityTargetPref`, `DpiCheckerAction`, `UserReminder` (1 методов), `UserReminderState`, `UserBulkOperation`, `UserBulkTarget`, `UserBulkNotification`
+  Классы: `AwareDateTime` (2 методов), `UserStatus`, `SubscriptionStatus`, `TransactionType`, `PromoCodeType`, `PaymentMethod`, `MainMenuButtonActionType`, `MainMenuButtonVisibility`, `WheelPrizeType`, `WheelSpinPaymentType`, `YooKassaPayment` (6 методов), `SavedPaymentMethod` (1 методов), `CryptoBotPayment` (5 методов), `AppleTransaction` (2 методов), `AppleIAPAccount` (1 методов), `AppleNotification` (1 методов), `AppleIAPAbuseEvent` (1 методов), `HeleketPayment` (5 методов), `MulenPayPayment` (2 методов), `Pal24Payment` (3 методов), `WataPayment` (2 методов), `PlategaPayment` (2 методов), `PlategaSubscription` (1 методов), `LavaSubscription` (1 методов), `CasheraSubscription` (1 методов), `CloudPaymentsPayment` (5 методов), `FreekassaPayment` (5 методов), `KassaAiPayment` (5 методов), `RioPayPayment` (5 методов), `SeverPayPayment` (5 методов), `PayPearPayment` (5 методов), `RollyPayPayment` (5 методов), `OverpayPayment` (5 методов), `AuraPayPayment` (5 методов), `EtoplatezhiPayment` (5 методов), `AntilopayPayment` (5 методов), `JupiterPayment` (5 методов), `DonutPayment` (5 методов), `LavaPayment` (5 методов), `CisPayPayment` (5 методов), `CasheraPayment` (5 методов), `TabPayPayment` (5 методов), `ParityPayPayment` (5 методов), `PromoGroup` (3 методов), `UserPromoGroup` (1 методов), `Tariff` (21 методов), `PartnerStatus`, `User` (12 методов), `Subscription` (15 методов), `GraceAccessSessionModel`, `TrafficPurchase` (1 методов), `Transaction` (1 методов), `SubscriptionConversion` (2 методов), `PromoCode` (2 методов), `PromoCodeUse`, `CouponStatus`, `CouponBatch` (2 методов), `Coupon` (1 методов), `ReferralRewardType`, `ReferralRewardTrigger`, `ReferralRewardMode`, `ReferralRewardLevel` (1 методов), `ReferralEarning` (1 методов), `WithdrawalRequestStatus`, `WithdrawalRequest` (1 методов), `PartnerApplication`, `ReferralContest` (1 методов), `ReferralContestEvent` (1 методов), `ReferralContestVirtualParticipant` (1 методов), `ContestTemplate`, `ContestRound`, `ContestAttempt`, `Squad` (1 методов), `ServiceRule`, `PrivacyPolicy`, `PublicOffer`, `LegalConsent`, `RecurrentPayments`, `FaqSetting`, `FaqPage`, `SystemSetting`, `EmailTemplate`, `MonitoringLog`, `SentNotification`, `SubscriptionEvent`, `DiscountOffer`, `PromoOfferTemplate`, `SubscriptionTemporaryAccess`, `PromoOfferLog`, `BroadcastHistory`, `Poll`, `PollQuestion`, `PollOption`, `PollResponse`, `PollAnswer`, `ServerSquad` (3 методов), `SubscriptionServer`, `SupportAuditLog`, `UserMessage` (1 методов), `WelcomeText`, `PinnedMessage`, `AdvertisingCampaign` (4 методов), `AdvertisingCampaignRegistration` (1 методов), `TicketStatus`, `Ticket` (8 методов), `TicketMessage` (3 методов), `TicketPushDevice`, `WebApiToken` (1 методов), `MainMenuButton` (3 методов), `MenuLayoutHistory` (1 методов), `ButtonClickLog` (1 методов), `Webhook` (1 методов), `WebhookDelivery` (1 методов), `CabinetRefreshToken` (4 методов), `WheelConfig` (1 методов), `WheelPrize` (1 методов), `WheelSpin` (3 методов), `TicketNotification` (1 методов), `PaymentMethodConfig` (1 методов), `RequiredChannel` (1 методов), `UserChannelSubscription` (1 методов), `AdminRole` (1 методов), `UserRole` (1 методов), `AccessPolicy` (1 методов), `AdminAuditLog` (1 методов), `LandingPage` (1 методов), `GuestPurchaseStatus`, `GuestPurchase` (1 методов), `NewsArticle` (1 методов), `NewsCategory` (1 методов), `NewsTag` (1 методов), `YandexClientIdMap`, `InfoPage`, `UserDeviceAlias`, `SystemErrorEvent`, `EmailQueueItem`, `ReachabilityBatch`, `ReachabilityJob`, `ReachabilityLeg`, `ReachabilityTargetPref`, `DpiCheckerAction`, `UserReminder` (1 методов), `UserReminderState`, `UserBulkOperation`, `UserBulkTarget`, `UserBulkNotification`
   Функции: нет
+- `app/database/ticket_message_events.py` — Python-модуль
+  Классы: нет
+  Функции: `install_ticket_message_events`
 
 #### app/database/crud
 
@@ -857,6 +860,9 @@
 - `app/database/crud/ticket.py` — Python-модуль
   Классы: `TicketCRUD` (20 методов), `TicketMessageCRUD` (4 методов)
   Функции: нет
+- `app/database/crud/ticket_app_notifications.py` — Python-модуль
+  Классы: нет
+  Функции: `unread_tickets`, `mark_ticket_read`, `register_push_device`, `remove_push_device`
 - `app/database/crud/ticket_notification.py` — Python-модуль
   Классы: `TicketNotificationCRUD` (13 методов)
   Функции: нет
@@ -1865,8 +1871,11 @@
   Классы: нет
   Функции: `remaining_days_for_switch` — Сколько дней остатка оплачивать при переключении тарифа., `should_reset_used_traffic` — Обнулять ли счётчик трафика при переключении тарифа.
 - `app/services/ticket_media_service.py` — Python-модуль
+  Классы: `TicketMediaTooLargeError`, `TicketMediaNotFoundError`
+  Функции: `media_kind` — The Telegram kind of a file, or None when we refuse to forward it., `download_ticket_media`, `upload_ticket_media` — Upload the file once and return the Telegram `file_id` of the attachment., `resolve_ticket_upload_chat_id` — Return the existing cabinet ticket upload destination., `upload_ticket_media_to_admin_chat` — Upload a ticket attachment through the cabinet's existing Telegram storage., `upload_media_to_chat` — Upload one Telegram media object and return its reusable file ID.
+- `app/services/ticket_reply_push.py` — Python-модуль
   Классы: нет
-  Функции: `media_kind` — The Telegram kind of a file, or None when we refuse to forward it., `upload_ticket_media` — Upload the file once and return the Telegram `file_id` of the attachment., `resolve_ticket_upload_chat_id` — Return the existing cabinet ticket upload destination., `upload_ticket_media_to_admin_chat` — Upload a ticket attachment through the cabinet's existing Telegram storage., `upload_media_to_chat` — Upload one Telegram media object and return its reusable file ID.
+  Функции: `schedule_reply_pushes`
 - `app/services/traffic_monitoring_service.py` — Python-модуль
   Классы: `TrafficViolation`, `TrafficMonitoringServiceV2` (35 методов), `TrafficMonitoringSchedulerV2` (9 методов), `TrafficMonitoringService` (6 методов), `TrafficMonitoringScheduler` (9 методов)
   Функции: нет
@@ -2543,9 +2552,12 @@
 - `app/webapi/routes/user_messages.py` — Python-модуль
   Классы: нет
   Функции: `list_user_messages`, `create_user_message_endpoint`, `update_user_message_endpoint`, `toggle_user_message_endpoint`, `delete_user_message_endpoint`
+- `app/webapi/routes/user_ticket_download.py` — Python-модуль
+  Классы: нет
+  Функции: `download_person_ticket_media`
 - `app/webapi/routes/user_tickets.py` — Python-модуль
   Классы: нет
-  Функции: `upload_person_ticket_media` — Upload one attachment and return the Telegram triple for the ticket., `list_person_tickets` — Tickets of one person, most recently updated first., `create_person_ticket` — Create a ticket on behalf of the person, with their first message., `get_person_ticket` — One ticket of the person, with all messages in chronological order., `add_person_ticket_message` — Continue the person's ticket with a message from the person., `upload_account_ticket_media` — Upload for a cabinet account, including one without a Telegram link., `list_account_tickets` — List tickets owned by one exact cabinet account ID., `create_account_ticket` — Create a ticket for an exact cabinet account ID., `get_account_ticket` — Read a ticket only when its owner matches the exact cabinet account., `add_account_ticket_message` — Append a person message after exact account and ticket ownership checks.
+  Функции: `upload_person_ticket_media` — Upload one attachment and return the Telegram triple for the ticket., `list_person_tickets` — Tickets of one person, most recently updated first., `create_person_ticket` — Create a ticket on behalf of the person, with their first message., `get_person_ticket_unread`, `mark_person_ticket_read`, `register_person_push_device`, `remove_person_push_device`, `get_person_ticket` — One ticket of the person, with all messages in chronological order., `add_person_ticket_message` — Continue the person's ticket with a message from the person., `upload_account_ticket_media` — Upload for a cabinet account, including one without a Telegram link., `list_account_tickets` — List tickets owned by one exact cabinet account ID., `create_account_ticket` — Create a ticket for an exact cabinet account ID., `get_account_ticket_unread`, `mark_account_ticket_read`, `register_account_push_device`, `remove_account_push_device`, `get_account_ticket` — Read a ticket only when its owner matches the exact cabinet account., `add_account_ticket_message` — Append a person message after exact account and ticket ownership checks.
 - `app/webapi/routes/users.py` — Python-модуль
   Классы: нет
   Функции: `list_users`, `get_user_by_id_endpoint` — Get the account with this exact cabinet ``users.id``., `get_user`, `get_user_by_telegram_id_endpoint` — Get user by Telegram ID, `create_user_endpoint`, `update_user_endpoint`, `notify_user` — Send a service message to the user over Telegram and email., `update_balance`, `deposit_balance` — Ручное пополнение баланса — как настоящий платёж, но инициированное поддержкой., `create_user_subscription` — Создать или заменить подписку для пользователя., `patch_user_subscription`, `delete_user_subscription` — Деактивировать подписку пользователя., `get_user_activity` — Таймлайн активности пользователя: бот, кабинет и мини-апп одной лентой.
@@ -2646,7 +2658,7 @@
   Классы: `UserMessageResponse`, `UserMessageCreateRequest`, `UserMessageUpdateRequest` (1 методов), `UserMessageListResponse`
   Функции: нет
 - `app/webapi/schemas/user_tickets.py` — Python-модуль
-  Классы: `UserTicketMessageResponse`, `UserTicketSummaryResponse`, `UserTicketDetailResponse`, `UserTicketListResponse`, `UserTicketCreateRequest`, `UserTicketMediaUploadResponse`, `UserTicketMessageCreateRequest`
+  Классы: `UserTicketMessageResponse`, `UserTicketSummaryResponse`, `UserTicketDetailResponse`, `UserTicketListResponse`, `UserTicketCreateRequest`, `UserTicketMediaUploadResponse`, `UserTicketMessageCreateRequest`, `UserTicketUnreadItem`, `UserTicketUnreadResponse`, `UserTicketReadRequest`, `UserTicketPushDeviceDeleteRequest`, `UserTicketPushDeviceRequest`, `UserTicketOkResponse`
   Функции: нет
 - `app/webapi/schemas/users.py` — Python-модуль
   Классы: `PromoGroupSummary`, `SubscriptionSummary`, `UserResponse`, `UserNotifyRequest`, `UserNotifyChannelResult`, `UserNotifyResponse`, `MachineUserIdentityResponse`, `UserListResponse`, `UserCreateRequest`, `UserUpdateRequest`, `BalanceUpdateRequest`, `BalanceDepositRequest`, `BalanceDepositResponse`, `UserSubscriptionCreateRequest`
@@ -2717,6 +2729,7 @@
 - `docs/project_structure_reference.md` — файл
 - `docs/referral_program_setting.md` — файл
 - `docs/releases/`
+- `docs/support-ticket-app-sync.md` — файл
 - `docs/users-bulk-actions.md` — файл
 - `docs/web-admin-integration-guide.md` — файл
 - `docs/web-admin-integration.md` — файл
@@ -3144,6 +3157,9 @@
 - `migrations/alembic/versions/0133_user_bulk_notifications.py` — Python-модуль
   Классы: нет
   Функции: `upgrade`, `downgrade`
+- `migrations/alembic/versions/0134_ticket_app_notifications.py` — Python-модуль
+  Классы: нет
+  Функции: `upgrade`, `downgrade`
 
 ## scripts
 
@@ -3329,11 +3345,17 @@
 - `tests/test_webapi_subscriptions_tariff.py` — Python-модуль
   Классы: нет
   Функции: `test_serialize_subscription_includes_tariff_name_and_periods`, `test_serialize_subscription_without_tariff_returns_none`, `test_serialize_subscription_with_deleted_tariff_returns_none`, `test_serialize_subscription_with_empty_period_prices_returns_empty_periods`, `test_tariff_field_is_optional_for_existing_consumers`
+- `tests/test_webapi_ticket_app_notifications.py` — Python-модуль
+  Классы: нет
+  Функции: `test_unread_cursor_is_shared_and_only_advances_to_an_owned_message`, `test_push_device_rebinds_by_token_and_logout_is_scoped`, `test_only_committed_new_admin_replies_push_to_current_owner_devices`
 - `tests/test_webapi_user_identity.py` — Python-модуль
   Классы: `TestExactMachineIdentity` (4 методов)
   Функции: `identity_app`
+- `tests/test_webapi_user_ticket_download.py` — Python-модуль
+  Классы: нет
+  Функции: `media_client`, `test_download_uses_legacy_file_and_cabinet_safe_headers`, `test_download_uses_gallery_index_and_sanitizes_opaque_download`, `test_inaccessible_or_invalid_attachment_never_reaches_telegram`, `test_oversize_is_rejected_with_or_without_telegram_size`
 - `tests/test_webapi_user_tickets.py` — Python-модуль
-  Классы: `TestAuthorisation` (5 методов), `TestListing` (6 методов), `TestCreating` (5 методов), `TestReading` (3 методов), `TestAddingMessages` (4 методов), `TestFieldBounds` (7 методов), `TestAccountIDRoutes` (3 методов), `TestContract` (3 методов), `TestTicketMediaUpload` (13 методов)
+  Классы: `TestAuthorisation` (5 методов), `TestListing` (6 методов), `TestCreating` (5 методов), `TestReading` (3 методов), `TestAddingMessages` (4 методов), `TestFieldBounds` (7 методов), `TestAccountIDRoutes` (3 методов), `TestContract` (4 методов), `TestTicketMediaUpload` (13 методов)
   Функции: `store` — Подменяет CRUD и уведомления: маршруты проверяются без БД и без Telegram., `machine_app` — Приложение, где машинный ключ уже принят: проверяется сам контракт., `unauthorised_app` — Приложение с настоящей проверкой ключа: проверяется отказ., `test_machine_ticket_accepts_media_only_bundle_and_signs_tokens`, `media_uploads` — Подменяет настоящую загрузку в Telegram: проверяется контракт маршрута., `test_account_ticket_media_only_bundle_is_preserved_for_creation_and_reply`
 - `tests/test_webauth_return_button.py` — Python-модуль
   Классы: нет
@@ -4456,6 +4478,9 @@
 - `tests/migrations/test_0128_dpichecker_actions.py` — Python-модуль
   Классы: нет
   Функции: `test_revision_chain`, `test_upgrade_matches_model_and_downgrade_drops`
+- `tests/migrations/test_0134_ticket_app_notifications.py` — Python-модуль
+  Классы: нет
+  Функции: `test_revision_chain`, `test_upgrade_matches_model_and_downgrade_reverts`
 
 ### tests/services
 

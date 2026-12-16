@@ -13,6 +13,7 @@ from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, async_sessionmaker
 from sqlalchemy.pool import AsyncAdaptedQueuePool, NullPool
 
 from app.config import settings
+from app.database.ticket_message_events import install_ticket_message_events
 
 
 logger = structlog.get_logger(__name__)
@@ -84,7 +85,8 @@ _sqlite_connect_args = {
 engine = create_async_engine(
     DATABASE_URL,
     poolclass=poolclass,
-    echo='debug' if settings.DEBUG else False,
+    echo=settings.DEBUG,
+    hide_parameters=True,
     future=True,
     # Кеш скомпилированных запросов (правильное размещение)
     query_cache_size=500,
@@ -124,6 +126,8 @@ AsyncSessionLocal = async_sessionmaker(
     autoflush=False,  # Критично для производительности
     autocommit=False,
 )
+
+install_ticket_message_events()
 
 # ============================================================================
 # RETRY LOGIC FOR DATABASE OPERATIONS
